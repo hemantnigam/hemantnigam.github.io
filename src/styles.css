@@ -300,7 +300,6 @@ h2 { font-size: clamp(2.1rem, 3.7vw, 3.45rem); line-height: 1.01; letter-spacing
   .mobile-menu[open] .menu-icon::before { transform: rotate(45deg); }
   .mobile-menu[open] .menu-icon::after { transform: rotate(-45deg); }
   .menu-panel { position: absolute; inset: 100% 0 auto; border-block: 1px solid var(--line); background: var(--surface); max-height: calc(100dvh - 64px); overflow: auto; box-shadow: 0 20px 30px #0005; }
-  .mobile-menu[open][data-animate] .menu-panel { animation: menu-in 170ms var(--ease-out) both; }
   .menu-panel nav { width: min(100% - 36px, 650px); margin-inline: auto; padding-block: 9px; }
   .menu-panel ul { list-style: none; padding: 0; margin: 0; }
   .menu-sections li + li { border-top: 1px solid var(--line); }
@@ -309,8 +308,38 @@ h2 { font-size: clamp(2.1rem, 3.7vw, 3.45rem); line-height: 1.01; letter-spacing
   .menu-sections a > span span, .menu-socials a span { color: var(--accent); }
   .menu-socials { display: flex; gap: 18px; }
   .menu-socials a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: .87rem; font-weight: 650; }
-  @keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
   .skill-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .mobile-menu[data-animate] .menu-icon::before,
+  .mobile-menu[data-animate] .menu-icon::after {
+    transition: transform 180ms var(--ease-out);
+  }
+  .mobile-menu[open][data-animate] .menu-panel { animation: menu-in 220ms var(--ease-out) both; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } }
+
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .mobile-menu::details-content { opacity: 0; }
+    .mobile-menu[open]::details-content { opacity: 1; }
+    .mobile-menu[data-animate]::details-content {
+      transition: opacity 160ms ease, content-visibility 160ms allow-discrete;
+    }
+    .mobile-menu[open][data-animate]::details-content {
+      transition-duration: 220ms;
+      transition-timing-function: var(--ease-out);
+    }
+    .mobile-menu .menu-panel { transform: translateY(-10px); }
+    .mobile-menu[open] .menu-panel { transform: translateY(0); }
+    .mobile-menu[data-animate] .menu-panel {
+      animation: none;
+      transition: transform 160ms ease;
+    }
+    .mobile-menu[open][data-animate] .menu-panel {
+      animation: none;
+      transition: transform 220ms var(--ease-out);
+    }
+    .mobile-menu:not([open]) .menu-panel { pointer-events: none; }
+  }
 }
 @media (max-width: 600px) {
   .hero {

@@ -39,7 +39,7 @@ const sections = [
   if (menu) {
     menu.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
-      if (event.target.closest('summary')) menu.toggleAttribute('data-animate', event.detail > 0);
+      if (event.target.closest('summary, a')) menu.toggleAttribute('data-animate', event.detail > 0);
       if (event.target.closest('a')) menu.open = false;
     });
     menu.addEventListener('focusout', (event) => {
@@ -48,7 +48,9 @@ const sections = [
       }
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !menu.open) return;
+      if (!menu.open) return;
+      menu.removeAttribute('data-animate');
+      if (event.key !== 'Escape') return;
       menu.open = false;
       menu.querySelector('summary')?.focus();
     });
