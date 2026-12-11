@@ -33,6 +33,7 @@ const keyboard = [
           <div class="mac-trackpad"></div>
         </div>
       </div>
+      <span class="mac-scroll-cue" aria-hidden="true"></span>
     </div>
     <div class="mac-live"><slot /></div>
   </div>
@@ -59,9 +60,14 @@ const keyboard = [
   .mac-flow[data-intro-active] .mac-stage {
     position: absolute;
     inset: 0 0 auto;
+    --cue-bottom-space: clamp(20px, 4svh, 44px);
+    --device-height: calc(var(--scene-height) - var(--cue-bottom-space) - 56px);
     height: var(--scene-height);
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
     place-items: center;
+    row-gap: 20px;
+    padding-bottom: var(--cue-bottom-space);
     overflow: clip;
     background: radial-gradient(
       ellipse at 50% 60%,
@@ -80,9 +86,46 @@ const keyboard = [
     clip-path: inset(0 0 max(0px, calc(100% - var(--live-crop, 0px))) 0 round var(--live-radius, 0px));
   }
 
+  .mac-scroll-cue {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent);
+  }
+  .mac-scroll-cue::before {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 12px;
+    top: 9px;
+    background: currentColor;
+  }
+  .mac-scroll-cue::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    transform: translateY(2px) rotate(45deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mac-scroll-cue { animation: mac-scroll-bounce 1.8s ease-in-out infinite; }
+  }
+  @keyframes mac-scroll-bounce {
+    0%, 55%, 100% { transform: translateY(0); }
+    72% { transform: translateY(-6px); }
+    86% { transform: translateY(-2px); }
+  }
+
   .mac-device {
     position: relative;
-    width: min(70vw, 700px, calc(var(--scene-height) * .98));
+    width: min(70vw, 700px, var(--device-height));
     aspect-ratio: 1.45;
     perspective: 1150px;
   }
@@ -223,7 +266,7 @@ const keyboard = [
 
   @media (max-width: 760px) {
     .mac-flow[data-enhanced] { --nav-height: 64px; --travel: 355px; }
-    .mac-device { width: min(74vw, calc(var(--scene-height) * 1.02)); }
+    .mac-device { width: min(74vw, var(--device-height)); }
   }
 </style>
 
