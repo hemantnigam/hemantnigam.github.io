@@ -5,6 +5,8 @@ import Skills from '../components/Skills.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import StartupLoader from '../components/StartupLoader.astro';
 import PortfolioMotion from '../components/PortfolioMotion.astro';
+import MagneticButtons from '../components/MagneticButtons.astro';
+import MacBookIntro from '../components/MacBookIntro.astro';
 import portrait from '../assets/profile.webp';
 import { about, email, experience, github, linkedin, projects } from '../portfolio';
 import '../styles.css';
@@ -47,7 +49,7 @@ const profile = {
     <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=2" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
@@ -74,13 +76,14 @@ const profile = {
           <a href="#experience">Experience</a>
           <a href="#projects">Work</a>
         </nav>
-        <a class="header-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
+        <a class="header-contact" data-magnetic href="#contact">Contact <span aria-hidden="true">↗</span></a>
         <MobileMenu />
       </div>
       <div class="scroll-progress" aria-hidden="true"></div>
     </header>
 
-    <main id="main-content" class="wrap portfolio-shell">
+    <MacBookIntro>
+    <div id="main-content" class="wrap portfolio-shell" tabindex="-1">
       <section id="introduction" class="hero">
         <PortfolioMotion />
         <figure class="profile">
@@ -102,8 +105,8 @@ const profile = {
         <div class="hero-body">
           <p class="hero-description">I build fast, accessible interfaces for the web, with a focus on how they feel to use.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href={github} target="_blank" rel="noopener">GitHub</a>
+            <a class="button button-primary" data-magnetic href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" data-magnetic href={github} target="_blank" rel="noopener">GitHub</a>
           </div>
         </div>
       </section>
@@ -159,8 +162,8 @@ const profile = {
                     {project.stack.map((tech) => <li>{tech}</li>)}
                   </ul>
                   <div class="project-links">
-                    {project.link && <a href={project.link} target="_blank" rel="noopener" aria-label={`${project.linkLabel ?? 'Live demo'} for ${project.title}`}>{project.linkLabel ?? 'Live demo'} <span aria-hidden="true">↗</span></a>}
-                    <a href={project.source} target="_blank" rel="noopener" aria-label={`${project.sourceLabel ?? 'Source code'} for ${project.title}`}>{project.sourceLabel ?? 'Source code'} <span aria-hidden="true">↗</span></a>
+                    {project.link && <a class="button button-primary" data-magnetic href={project.link} target="_blank" rel="noopener" aria-label={`${project.linkLabel ?? 'Live demo'} for ${project.title}`}>{project.linkLabel ?? 'Live demo'} <span aria-hidden="true">↗</span></a>}
+                    <a class:list={['button', project.link ? 'button-secondary' : 'button-primary']} data-magnetic href={project.source} target="_blank" rel="noopener" aria-label={`${project.sourceLabel ?? 'Source code'} for ${project.title}`}>{project.sourceLabel ?? 'Source code'} <span aria-hidden="true">↗</span></a>
                   </div>
                 </div>
               </article>
@@ -173,15 +176,17 @@ const profile = {
             <div class="section-heading">
               <h2>Get in touch</h2>
             </div>
-            <a class="button button-primary" href={`mailto:${email}`}>Say Hello</a>
+            <a class="button button-primary" data-magnetic href={`mailto:${email}`}>Say Hello</a>
           </div>
         </section>
       </div>
-    </main>
+    </div>
 
-    <footer class="wrap site-footer">
+    <footer slot="footer" class="wrap site-footer">
       <a class="brand" href="#introduction">Hemant Nigam</a>
       <div><a href={github} target="_blank" rel="noopener">GitHub ↗</a><a href={linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></div>
     </footer>
+    </MacBookIntro>
+    <MagneticButtons />
   </body>
 </html>

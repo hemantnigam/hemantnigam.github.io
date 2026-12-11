@@ -1,0 +1,355 @@
+---
+const keyboard = [
+  ['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12',''],
+  ['~','1','2','3','4','5','6','7','8','9','0','−','=','delete'],
+  ['tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\'],
+  ['caps','A','S','D','F','G','H','J','K','L',';',"'","return"],
+  ['shift','Z','X','C','V','B','N','M',',','.','/','shift'],
+  ['fn','ctrl','opt','⌘',' ','⌘','opt','←','↑','↓','→'],
+];
+---
+<main class="mac-flow">
+  <div class="mac-handoff">
+    <div class="mac-stage">
+      <div class="mac-device" aria-hidden="true">
+        <div class="mac-lid">
+          <div class="mac-camera"></div>
+          <div class="mac-screen">
+            {['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((corner) => (
+              <span class:list={['mac-screen-corner', corner]}></span>
+            ))}
+          </div>
+        </div>
+        <div class="mac-base">
+          <div class="mac-keyboard">
+            {keyboard.map((row) => (
+              <div class="mac-key-row">
+                {row.map((key) => (
+                  <span class:list={['mac-key', { 'mac-spacebar': key === ' ', 'mac-wide-key': key.length > 2 }]}>{key}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div class="mac-trackpad"></div>
+        </div>
+        <div class="mac-edge"></div>
+      </div>
+    </div>
+    <div class="mac-live"><slot /></div>
+  </div>
+  <div class="mac-spacer" aria-hidden="true"></div>
+</main>
+<slot name="footer" />
+
+<style>
+  .mac-stage, .mac-spacer { display: none; }
+
+  .mac-flow[data-enhanced] {
+    --nav-height: 70px;
+    --scene-height: calc(100svh - var(--nav-height));
+    --travel: clamp(420px, 68svh, 650px);
+  }
+  .mac-flow[data-enhanced] .mac-handoff {
+    position: sticky;
+    top: var(--nav-height);
+  }
+  .mac-flow[data-enhanced] .mac-spacer {
+    display: block;
+    height: var(--travel);
+  }
+  .mac-flow[data-intro-active] .mac-stage {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--scene-height);
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    background: radial-gradient(
+      ellipse at 50% 60%,
+      color-mix(in srgb, var(--surface) 45%, transparent),
+      transparent 65%
+    );
+    pointer-events: none;
+  }
+  .mac-flow[data-intro-active] .mac-live {
+    position: relative;
+    z-index: 1;
+    background: var(--page);
+    pointer-events: none;
+    transform-origin: top left;
+    transform: var(--live-transform, none);
+    clip-path: inset(0 0 max(0px, calc(100% - var(--live-crop, 0px))) 0 round var(--live-radius, 0px));
+  }
+
+  .mac-device {
+    position: relative;
+    width: min(70vw, 700px, calc(var(--scene-height) * .98));
+    aspect-ratio: 1.45;
+    perspective: 1150px;
+  }
+
+  .mac-lid {
+    position: absolute;
+    inset: 0 3.5% auto;
+    aspect-ratio: 1.57;
+    padding: 1.9% 1.15% 1.5%;
+    border: 1px solid #75767b;
+    border-radius: 2.6% / 4.2%;
+    background: linear-gradient(155deg, #25262a 0%, #0c0d0e 32%, #101113 100%);
+    box-shadow: inset 0 0 0 1px #050506, 0 12px 26px #0008;
+    transform-origin: center bottom;
+    z-index: 1;
+    transform: rotateX(var(--lid-angle, 0deg));
+  }
+
+  .mac-camera {
+    position: absolute;
+    inset: 0 44.5% auto;
+    height: 3.35%;
+    border-radius: 0 0 15% 15%;
+    background: #0a0a0b;
+  }
+  .mac-camera::after {
+    content: "";
+    position: absolute;
+    top: 41%;
+    left: 50%;
+    width: 7%;
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 36%, #535e7c, #232941 38%, #101015 70%);
+  }
+
+  .mac-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 1%;
+    background: var(--page);
+  }
+
+  .mac-screen-corner { position: absolute; width: 0; height: 0; }
+  .mac-screen-corner.top-left { top: 0; left: 0; }
+  .mac-screen-corner.top-right { top: 0; right: 0; }
+  .mac-screen-corner.bottom-right { bottom: 0; right: 0; }
+  .mac-screen-corner.bottom-left { bottom: 0; left: 0; }
+
+  .mac-base {
+    position: absolute;
+    inset: 86% 1.5% auto;
+    height: 39%;
+    display: grid;
+    grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr);
+    justify-items: center;
+    gap: 8%;
+    padding: 2.65% 11% 1.4%;
+    border: 1px solid #62646a;
+    border-radius: 1% 1% 4% 4% / 2% 2% 9% 9%;
+    background: linear-gradient(180deg, #151518, #39393e 19%, #414247 72%, #323337);
+    box-shadow: inset 0 1px #6e7076, 0 14px 26px #0007;
+    transform: rotateX(66deg);
+    transform-origin: top center;
+  }
+
+  .mac-base::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 80%;
+    height: 5%;
+    border-radius: 0 0 4px 4px;
+    background: #08080a;
+  }
+
+  .mac-keyboard {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-rows: .72fr repeat(5, 1fr);
+    gap: 3%;
+    padding: .85% .7%;
+    border: 1px solid #64676c;
+    border-radius: 2% / 7%;
+    background: #09090b;
+    box-shadow: 0 1px 0 #606167;
+  }
+  .mac-keyboard::before,
+  .mac-keyboard::after {
+    content: "";
+    position: absolute;
+    inset: 3% auto 6% -11%;
+    width: 8%;
+    background: radial-gradient(circle, #101013 22%, transparent 27%) 0 0 / 3px 3px;
+  }
+  .mac-keyboard::after { inset-inline: auto -11%; }
+  .mac-key-row {
+    display: flex;
+    align-items: stretch;
+    gap: .7%;
+    min-height: 0;
+  }
+  .mac-key {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 12%;
+    background: linear-gradient(#222227, #121216);
+    box-shadow: inset 0 1px #55565a, inset 0 -1px #111214;
+    color: #e0e0e1;
+    font: 500 clamp(2px, .49vw, 7px)/1 system-ui, sans-serif;
+  }
+  .mac-wide-key { flex: 1.36; }
+  .mac-spacebar { flex: 5.5; }
+
+  .mac-trackpad {
+    width: 44%;
+    border: 1px solid #61646a;
+    border-radius: 4% / 10%;
+    background: linear-gradient(#38393e, #404147);
+    box-shadow: inset 0 0 0 1px #515258;
+  }
+
+  .mac-edge {
+    position: absolute;
+    inset: 105% 0 auto;
+    height: 1.55%;
+    border-radius: 0 0 5% 5% / 0 0 80% 80%;
+    background: linear-gradient(#65666d, #3f4147 60%, #28292d);
+    box-shadow: 0 13px 24px #0009;
+  }
+  .mac-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0 44% auto;
+    height: 62%;
+    border-radius: 0 0 12% 12% / 0 0 45% 45%;
+    background: #54575d;
+  }
+
+  @media (max-width: 760px) {
+    .mac-flow[data-enhanced] { --nav-height: 64px; --travel: 355px; }
+    .mac-device { width: min(86vw, calc(var(--scene-height) * 1.02)); }
+  }
+</style>
+
+<script>
+  const flow = document.querySelector<HTMLElement>('.mac-flow');
+  const live = flow?.querySelector<HTMLElement>('.mac-live');
+  const stage = flow?.querySelector<HTMLElement>('.mac-stage');
+  const screen = flow?.querySelector<HTMLElement>('.mac-screen');
+  const spacer = flow?.querySelector<HTMLElement>('.mac-spacer');
+  const corners = [...(screen?.querySelectorAll('.mac-screen-corner') ?? [])];
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 421px)');
+
+  type Point = { x: number; y: number };
+
+  // Project the page rectangle into the four corners of the tilted display.
+  function projectScreen([tl, tr, br, bl]: Point[], width: number, height: number) {
+    const dx1 = tr.x - br.x;
+    const dx2 = bl.x - br.x;
+    const dy1 = tr.y - br.y;
+    const dy2 = bl.y - br.y;
+    const sx = tl.x - tr.x + br.x - bl.x;
+    const sy = tl.y - tr.y + br.y - bl.y;
+    const determinant = dx1 * dy2 - dx2 * dy1;
+    const gx = determinant ? (sx * dy2 - dx2 * sy) / determinant : 0;
+    const gy = determinant ? (dx1 * sy - sx * dy1) / determinant : 0;
+
+    return `matrix3d(${[
+      (tr.x - tl.x + gx * tr.x) / width, (tr.y - tl.y + gx * tr.y) / width, 0, gx / width,
+      (bl.x - tl.x + gy * bl.x) / height, (bl.y - tl.y + gy * bl.y) / height, 0, gy / height,
+      0, 0, 1, 0,
+      tl.x, tl.y, 0, 1,
+    ].join(',')})`;
+  }
+
+  if (flow && live && stage && screen && spacer && corners.length === 4) {
+    const clamp = (value: number) => Math.min(1, Math.max(0, value));
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const distance = spacer!.offsetHeight;
+      const progress = distance ? clamp(-flow!.getBoundingClientRect().top / distance + stageTop() / distance) : 1;
+      const active = progress < 1;
+      if (!active && !flow!.hasAttribute('data-intro-active')) return;
+      flow!.toggleAttribute('data-intro-active', active);
+      live!.inert = active;
+      if (!active) {
+        flow!.removeAttribute('style');
+        return;
+      }
+
+      // Open the tilted lid before expanding the live homepage.
+      const opening = clamp((progress - .1) / .2);
+      const zoom = clamp((progress - .3) / .7);
+      const ease = zoom * zoom * (3 - 2 * zoom);
+      flow!.style.setProperty('--lid-angle', `${-60 * (1 - opening)}deg`);
+      const viewport = stage!.getBoundingClientRect();
+      const width = live!.offsetWidth;
+      const crop = screen!.offsetHeight / screen!.offsetWidth * width * (1 - ease) + viewport.height * ease;
+      const viewportCorners = [
+        { x: 0, y: 0 }, { x: width, y: 0 },
+        { x: width, y: viewport.height }, { x: 0, y: viewport.height },
+      ];
+      const target = corners.map((corner, index) => {
+        const point = corner.getBoundingClientRect();
+        const endpoint = viewportCorners[index];
+        return {
+          x: (point.left - viewport.left) * (1 - ease) + endpoint.x * ease,
+          y: (point.top - viewport.top) * (1 - ease) + endpoint.y * ease,
+        };
+      });
+
+      flow!.style.setProperty('--live-transform', projectScreen(target, width, crop));
+      flow!.style.setProperty('--live-crop', `${crop}px`);
+      flow!.style.setProperty('--live-radius', `${6 * (1 - ease)}px`);
+    }
+
+    function stageTop() {
+      return parseFloat(getComputedStyle(flow!).getPropertyValue('--nav-height'));
+    }
+
+    function queue() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    function disable() {
+      if (!flow!.hasAttribute('data-enhanced')) return;
+      const distance = spacer!.offsetHeight;
+      const y = scrollY;
+      flow!.removeAttribute('data-enhanced');
+      flow!.removeAttribute('data-intro-active');
+      flow!.removeAttribute('style');
+      live!.inert = false;
+      window.scrollTo({ top: Math.max(0, y - distance), behavior: 'instant' });
+    }
+
+    if (motion.matches && !location.hash && scrollY === 0) {
+      flow.dataset.enhanced = '';
+      update();
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      motion.addEventListener('change', () => {
+        if (!motion.matches) disable();
+      });
+      const finishIntro = () => {
+        window.scrollTo({ top: spacer.offsetHeight + 1, behavior: 'instant' });
+        update();
+      };
+      document.addEventListener('click', (event) => {
+        if (!flow.hasAttribute('data-intro-active') || event.defaultPrevented ||
+            event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+            !(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+        const destination = link?.hash && document.getElementById(link.hash.slice(1));
+        if (!destination || !live.contains(destination)) return;
+        finishIntro();
+      }, { capture: true });
+    }
+  }
+</script>

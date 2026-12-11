@@ -1,0 +1,73 @@
+<style is:global>
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-magnetic] {
+      translate: var(--magnetic-x, 0px) var(--magnetic-y, 0px);
+    }
+  }
+</style>
+
+<script>
+  const preference = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const buttons = document.querySelectorAll<HTMLElement>('[data-magnetic]');
+  const properties = '--magnetic-x,--magnetic-y';
+  let modulePromise: Promise<typeof import('gsap')> | undefined;
+
+  for (const button of buttons) {
+    let pointer: { x: number; y: number } | undefined;
+
+    const move = async (event: PointerEvent) => {
+      if (!preference.matches || event.pointerType !== 'mouse') return;
+      const position = { x: event.clientX, y: event.clientY };
+      pointer = position;
+      try {
+        modulePromise ??= import('gsap');
+        const { gsap } = await modulePromise;
+        if (pointer !== position || !preference.matches) return;
+
+        const bounds = button.getBoundingClientRect();
+        const offsetX = parseFloat(button.style.getPropertyValue('--magnetic-x')) || 0;
+        const offsetY = parseFloat(button.style.getPropertyValue('--magnetic-y')) || 0;
+        const x = position.x - bounds.left - bounds.width / 2 + offsetX;
+        const y = position.y - bounds.top - bounds.height / 2 + offsetY;
+        gsap.to(button, {
+          '--magnetic-x': `${x * .28}px`,
+          '--magnetic-y': `${y * .32}px`,
+          duration: .26,
+          ease: 'power3.out',
+          overwrite: 'auto',
+        });
+      } catch {
+        modulePromise = undefined;
+      }
+    };
+
+    const release = () => {
+      pointer = undefined;
+      void modulePromise?.then(({ gsap }) => {
+        if (pointer || !preference.matches) return;
+        gsap.to(button, {
+          '--magnetic-x': '0px',
+          '--magnetic-y': '0px',
+          duration: .65,
+          ease: 'elastic.out(1, 0.45)',
+          overwrite: 'auto',
+          clearProps: properties,
+        });
+      }).catch(() => {});
+    };
+
+    button.addEventListener('pointerenter', move);
+    button.addEventListener('pointermove', move);
+    button.addEventListener('pointerleave', release);
+    button.addEventListener('blur', release);
+    preference.addEventListener('change', () => {
+      if (preference.matches) return;
+      pointer = undefined;
+      void modulePromise?.then(({ gsap }) => {
+        gsap.killTweensOf(button, properties);
+        button.style.removeProperty('--magnetic-x');
+        button.style.removeProperty('--magnetic-y');
+      }).catch(() => {});
+    });
+  }
+</script>
