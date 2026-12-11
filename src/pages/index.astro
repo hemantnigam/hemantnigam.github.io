@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import CursorGlow from '../components/CursorGlow.astro';
 import Skills from '../components/Skills.astro';
+import GitLabActivity from '../components/GitLabActivity.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import StartupLoader from '../components/StartupLoader.astro';
 import PortfolioMotion from '../components/PortfolioMotion.astro';
@@ -122,10 +123,10 @@ const profile = {
 
         <Skills />
 
-        <section class="content-section experience" id="experience">
-          <div class="section-heading">
-            <h2>Experience</h2>
-          </div>
+        <GitLabActivity />
+
+        <section class="content-section" id="experience">
+          <h2>Experience</h2>
           <ol class="timeline">
             {experience.map((job) => (
               <li>
@@ -143,9 +144,7 @@ const profile = {
         </section>
 
         <section class="content-section" id="projects">
-          <div class="section-heading">
-            <h2>Selected work</h2>
-          </div>
+          <h2>Selected work</h2>
           <div class="project-grid">
             {projects.map((project, index) => (
               <article class="project-card" data-reveal data-reveal-delay={index % 2 * 75}>
@@ -173,9 +172,7 @@ const profile = {
 
         <section class="content-section" id="contact">
           <div class="contact-panel">
-            <div class="section-heading">
-              <h2>Get in touch</h2>
-            </div>
+            <h2>Get in touch</h2>
             <a class="button button-primary" data-magnetic href={`mailto:${email}`}>Say Hello</a>
           </div>
         </section>

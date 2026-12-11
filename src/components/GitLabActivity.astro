@@ -1,0 +1,193 @@
+---
+const profile = 'https://gitlab.com/hnigam';
+const dayMs = 86_400_000;
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
+const firstDay = today.getTime() - 364 * dayMs;
+const calendarStart = firstDay - new Date(firstDay).getUTCDay() * dayMs;
+const columns = Math.floor((today.getTime() - calendarStart) / (7 * dayMs)) + 1;
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+const monthFormat = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
+const recentColumns = 26;
+const recentStart = columns - recentColumns;
+const monthLabels = Array.from({ length: columns }, (_, index) => ({
+  index,
+  label: monthFormat.format(calendarStart + index * 7 * dayMs),
+})).filter((month, index, all) =>
+  index <= columns - 3 && (index === 0
+    ? all.slice(1, 3).every((next) => next.label === month.label)
+    : month.label !== all[index - 1].label)
+);
+const days: { date: string; count: number; level: number }[] = [];
+let contributionCount = 0;
+
+try {
+  const response = await fetch('https://gitlab.com/users/hnigam/calendar.json', {
+    signal: AbortSignal.timeout(4500),
+  });
+  if (response.ok) {
+    const calendar: unknown = await response.json();
+    if (calendar && typeof calendar === 'object' && !Array.isArray(calendar) &&
+        Object.entries(calendar).every(([date, count]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(date) && typeof count === 'number' && Number.isInteger(count) && count >= 0
+        )) {
+      const counts = calendar as Record<string, number>;
+      for (let timestamp = calendarStart; timestamp <= today.getTime(); timestamp += dayMs) {
+        const date = new Date(timestamp);
+        const count = timestamp < firstDay ? 0 : counts[date.toISOString().slice(0, 10)] ?? 0;
+        contributionCount += count;
+        days.push({
+          date: dateFormat.format(date),
+          count,
+          level: count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : count <= 9 ? 3 : 4,
+        });
+      }
+    }
+  }
+} catch {
+  // Keep the portfolio build usable when GitLab is temporarily unavailable.
+}
+---
+
+<section class="content-section" id="activity">
+  <h2>GitLab contributions</h2>
+  <div class="activity-panel">
+    {days.length > 0
+      ? (
+        <figure style={`--activity-columns: ${columns}; --recent-columns: ${recentColumns}`}>
+          <figcaption class="activity-summary">
+            <div>
+              <strong>{contributionCount.toLocaleString('en')}</strong>
+              <span>Contributions in the past year</span>
+            </div>
+            <p><b>{days.filter(({ count }) => count > 0).length}</b> active days</p>
+          </figcaption>
+          <div class="activity-calendar" aria-hidden="true">
+            <div class="activity-months">
+              {monthLabels.map(({ index, label }) => (
+                <span
+                  class="activity-month"
+                  data-recent={index >= recentStart ? '' : undefined}
+                  style={`--month-column: ${index + 1}; --recent-month-column: ${index - recentStart + 1}`}
+                >{label}</span>
+              ))}
+            </div>
+            <div class="activity-grid">
+              {days.map(({ date, count, level }, index) => (
+                <span
+                  class="activity-day"
+                  data-recent={index >= recentStart * 7 ? '' : undefined}
+                  data-level={level}
+                  title={`${date}: ${count} ${count === 1 ? 'contribution' : 'contributions'}`}
+                ></span>
+              ))}
+            </div>
+          </div>
+          <div class="activity-chart-footer">
+            <p><span class="activity-year-label">Past year</span><span class="activity-recent-label">Last 26 weeks</span></p>
+            <div class="activity-legend" role="img" aria-label="Darker to brighter squares indicate more contributions">
+              <span>Less</span>
+              {[0, 1, 2, 3, 4].map((level) => <span class="activity-day" data-level={level} aria-hidden="true"></span>)}
+              <span>More</span>
+            </div>
+          </div>
+        </figure>
+      )
+      : <p>View the contribution calendar on GitLab.</p>
+    }
+    <a href={profile} target="_blank" rel="noopener">View @hnigam on GitLab <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+<style>
+  .activity-panel {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+    padding: clamp(15px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  .activity-summary {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .activity-summary strong {
+    display: block;
+    color: var(--text);
+    font-family: var(--display);
+    font-size: clamp(2rem, 4.5vw, 3.15rem);
+    font-weight: 760;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.05em;
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+  .activity-summary b { color: var(--accent); }
+  .activity-calendar {
+    margin-top: 16px;
+    padding: clamp(8px, 1.3vw, 13px);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--page);
+  }
+  .activity-months,
+  .activity-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--activity-columns), minmax(0, 1fr));
+    gap: clamp(2px, .29vw, 4px);
+  }
+  .activity-months { margin-bottom: 6px; font-size: .7rem; }
+  .activity-month { grid-column: var(--month-column); }
+  .activity-grid {
+    grid-template-rows: repeat(7, auto);
+    grid-auto-flow: column;
+  }
+  .activity-day {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--surface-raised);
+  }
+  .activity-day[data-level="1"] { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+  .activity-day[data-level="2"] { background: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+  .activity-day[data-level="3"] { background: color-mix(in srgb, var(--accent) 72%, var(--surface)); }
+  .activity-day[data-level="4"] { background: var(--accent); }
+  .activity-chart-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 9px;
+    font-size: .75rem;
+  }
+  .activity-legend { display: flex; align-items: center; gap: 4px; }
+  .activity-legend .activity-day { width: 10px; }
+  .activity-recent-label { display: none; }
+  .activity-panel a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .activity-panel a:hover { color: var(--hover-text); text-decoration: underline; }
+  @media (max-width: 680px) {
+    .activity-months, .activity-grid {
+      grid-template-columns: repeat(var(--recent-columns), minmax(0, 1fr));
+    }
+    .activity-grid .activity-day:not([data-recent]),
+    .activity-month:not([data-recent]),
+    .activity-year-label { display: none; }
+    .activity-month { grid-column: var(--recent-month-column); }
+    .activity-recent-label { display: inline; }
+  }
+</style>
