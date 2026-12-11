@@ -1,0 +1,24 @@
+---
+import { skills } from '../portfolio';
+---
+<section class="content-section" id="skills">
+  <h2>Skills</h2>
+  <ul class="skill-grid">
+    {skills.map(({ name, icon }, index) => (
+      <li class="skill-item" style={`--float-delay:${index % 6 * 55}ms; --float-x:${index % 2 === 0 ? 5 : -5}px`}>
+        <img src={`/skills/${icon}.svg`} alt="" width="42" height="42" loading="lazy" decoding="async" />
+        <span>{name}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('.skill-grid');
+  if (grid && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      grid.toggleAttribute('data-in-view', entry.isIntersecting);
+    });
+    observer.observe(grid);
+  }
+</script>

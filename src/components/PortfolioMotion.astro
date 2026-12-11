@@ -1,0 +1,119 @@
+<script>
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/';
+
+  function initMotion() {
+  if (!('IntersectionObserver' in window) || !('animate' in Element.prototype)) return;
+
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const targets = new Set(document.querySelectorAll('[data-reveal]'));
+  const running = new Set<{ cancel: () => void }>();
+
+  async function reveal(still: HTMLImageElement, delay: number) {
+    try {
+      const { animate } = await import('motion/mini');
+      if (preference.matches || still.closest('[data-reveal]')?.matches(':focus-within')) return;
+      const bounds = still.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+      const animation = animate(still, {
+        clipPath: ['inset(40% 0 40% 0)', 'inset(0 0 0 0)'],
+        opacity: [0.7, 1],
+        scale: [1.04, 1],
+      }, {
+        duration: 0.48,
+        delay,
+        ease: [0.23, 1, 0.32, 1],
+      });
+      running.add(animation);
+      animation.then(() => running.delete(animation));
+    } catch {
+      // The rendered preview remains visible if Motion fails to load.
+    }
+  }
+  const hero = document.getElementById('introduction');
+  const name = hero?.querySelector('.hero-name');
+  const lines = [...(name?.querySelectorAll('[data-name-line]') ?? [])]
+    .map((line) => [...line.querySelectorAll<HTMLElement>('.name-letter')]);
+  let scrambleFrame = 0;
+
+  function resetName() {
+    cancelAnimationFrame(scrambleFrame);
+    scrambleFrame = 0;
+    lines.flat().forEach((letter) => letter.removeAttribute('data-glyph'));
+  }
+
+  function scramble() {
+    if (preference.matches || scrambleFrame || !lines.length) return;
+    const started = performance.now();
+    let lastTick = -45;
+
+    function frame(now: number) {
+      const elapsed = now - started;
+      if (elapsed >= 680) {
+        resetName();
+        return;
+      }
+      if (elapsed - lastTick >= 40) {
+        lastTick = elapsed;
+        lines.forEach((letters, row) => {
+          letters.forEach((letter, index) => {
+            const delay = Math.abs(index - (letters.length - 1) / 2) * 62 + row * 82;
+            if (elapsed >= delay && elapsed < delay + 390) {
+              letter.dataset.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+            } else {
+              letter.removeAttribute('data-glyph');
+            }
+          });
+        });
+      }
+      scrambleFrame = requestAnimationFrame(frame);
+    }
+
+    scrambleFrame = requestAnimationFrame(frame);
+  }
+  let playedHero = false;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || preference.matches) continue;
+      observer.unobserve(target);
+
+      if (target === hero) {
+        playedHero = true;
+        scramble();
+        continue;
+      }
+
+      targets.delete(target);
+      const still = target.querySelector<HTMLImageElement>('.project-art img');
+      if (still && !target.matches(':focus-within')) {
+        void reveal(still, Number(target.getAttribute('data-reveal-delay')) / 1000);
+      }
+    }
+  }, { threshold: 0.12 });
+
+  function stop() {
+    observer.disconnect();
+    running.forEach((animation) => animation.cancel());
+    running.clear();
+    resetName();
+  }
+
+  function observeHero() {
+    if (preference.matches || document.documentElement.hasAttribute('data-loading')) return;
+    if (hero && !playedHero) observer.observe(hero);
+  }
+
+  function updateMotion() {
+    stop();
+    if (preference.matches) return;
+    observeHero();
+    targets.forEach((target) => observer.observe(target));
+  }
+
+  updateMotion();
+  document.addEventListener('portfolio:ready', observeHero);
+  preference.addEventListener('change', updateMotion);
+  name?.addEventListener('pointerenter', scramble);
+  }
+
+  initMotion();
+</script>

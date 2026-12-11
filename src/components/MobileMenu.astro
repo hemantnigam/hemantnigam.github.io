@@ -1,0 +1,61 @@
+---
+import { github, linkedin } from '../portfolio';
+
+const sections = [
+  { href: '#about', title: 'About', detail: 'Background and interests' },
+  { href: '#skills', title: 'Skills', detail: 'Languages and tools' },
+  { href: '#experience', title: 'Experience', detail: 'Roles and teams' },
+  { href: '#projects', title: 'Work', detail: 'Projects and open source' },
+  { href: '#contact', title: 'Contact', detail: 'Get in touch' },
+];
+---
+<details class="mobile-menu">
+  <summary>
+    <span>Menu</span>
+    <span class="menu-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="menu-panel">
+    <nav aria-label="Mobile navigation">
+      <ul class="menu-sections">
+        {sections.map(({ href, title, detail }) => (
+          <li>
+            <a href={href}>
+              <span>{title} <span aria-hidden="true">↗</span></span>
+              <small>{detail}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="menu-socials">
+        <li><a href={github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li><a href={linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</details>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    menu.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest('summary')) menu.toggleAttribute('data-animate', event.detail > 0);
+      if (event.target.closest('a')) menu.open = false;
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && menu.open && !menu.contains(event.relatedTarget)) {
+        menu.open = false;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && menu.open && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+  }
+</script>
